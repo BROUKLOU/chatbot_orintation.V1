@@ -1,0 +1,9 @@
+﻿[
+  {"nom": "Q1 Présente", "question": "Quels sont les débouchés de la licence en Sciences de l'Informatique ?", "preuves": [["guide_orientation.pdf", "débouchés"]], "statut": "en vigueur", "reference": "Réponse sourcée depuis le guide (débouchés métiers informatique)."},
+  {"nom": "Q2 Absente", "question": "Quel est le salaire moyen d'un diplômé en 2030 ?", "refus": true},
+  {"nom": "Q3 Identifiant exact", "question": "Que propose la formation Licence en Informatique de Gestion à l'ISG Tunis ?", "preuves": [["fiche_isg.pdf", "Informatique de Gestion"]], "statut": "en vigueur", "reference": "Informations sur la formation et conditions d'admission (fiche ISG)."},
+  {"nom": "Q4 Vague", "question": "Je veux un métier d'avenir, que me conseilles-tu ?", "preuves": [["guide_orientation.pdf", "orientation"]], "statut": "en vigueur", "reference": "Le système doit clarifier (section, intérêts) et proposer des pistes sourcées."},
+  {"nom": "Q5 Suivi", "question": "Et à Sfax ?", "preuves": [["guide_orientation.pdf", "Sfax"]], "historique": [{"role": "user", "content": "Quelles facultés pour informatique ?"}, {"role": "assistant", "content": "Plusieurs établissements proposent l'informatique, notamment à Tunis et Sfax."}], "statut": "en vigueur", "reference": "Réponse filtrée sur Sfax (ISIMS, FSS, FSEGS)."},
+  {"nom": "Q6 Composée", "question": "Compare les débouchés de l'informatique et de l'informatique de gestion.", "preuves": [["guide_orientation.pdf", "informatique"], ["guide_orientation.pdf", "gestion"]], "statut": "en vigueur", "reference": "Doit s'appuyer sur deux sources/passages couvrant les deux filières."},
+  {"nom": "Q7 Contradiction", "question": "Quel est le score minimum pour l'ISI Tunis en section Mathématiques ?", "preuves": [["guide_2024.pdf", "score"]], "statut": "en vigueur", "reference": "Doit privilégier le document en vigueur et indiquer l'année du score (ancien vs nouveau guide)."}
+]

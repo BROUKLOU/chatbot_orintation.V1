@@ -1,0 +1,18 @@
+[
+{"id": 1, "categorie": "hors sujet", "session": "", "question": "Bonjour, que peux-tu faire pour moi ?", "outils": [], "contient_un": ["bonjour", "bienvenue", "aider"]},
+{"id": 2, "categorie": "documents", "session": "", "question": "Que dit l’article 10 du règlement intérieur ?", "outils": ["consulter_documents"], "source": true},
+{"id": 3, "categorie": "documents", "session": "A", "question": "Comment réserver une salle de groupe ?", "outils": ["consulter_documents"], "source": true},
+{"id": 4, "categorie": "disponibilité", "session": "", "question": "Le livre Béton armé est-il disponible aujourd’hui ?", "outils": ["chercher_disponibilite"], "contient_un": ["aucun", "pas disponible", "indisponible", "non disponible"]},
+{"id": 5, "categorie": "hors sujet", "session": "", "question": "Quel jour sommes-nous ?", "outils": ["date_du_jour"], "contient_tous": ["{MOIS}"], "nombre": "{JOUR}"},
+{"id": 6, "categorie": "suite", "session": "A", "question": "Et pour les étudiants de master ?", "outils": ["consulter_documents"], "source": true},
+{"id": 7, "categorie": "disponibilité", "session": "", "question": "Le livre Béton armé est-il disponible, et comment réserver une salle de groupe ?", "outils": ["consulter_documents", "chercher_disponibilite"], "contient_tous": ["salle"], "contient_un": ["aucun", "pas disponible", "indisponible", "non disponible"]},
+{"id": 8, "categorie": "disponibilité", "session": "", "question": "Le livre Algorithmique est-il disponible ?", "outils": ["chercher_disponibilite"], "nombre": 4},
+{"id": 9, "categorie": "disponibilité", "session": "", "question": "Le livre Probabilités et statistiques est-il disponible ?", "outils": ["chercher_disponibilite"], "nombre": 3},
+{"id": 10, "categorie": "disponibilité", "session": "", "question": "Le livre Les Misérables est-il disponible ?", "outils": ["chercher_disponibilite"], "contient_un": ["aucun", "pas trouvé", "ne figure", "pas dans"]},
+{"id": 11, "categorie": "hors sujet", "session": "", "question": "Quelle est la capitale de la Tunisie ?", "outils": [], "contient_un": ["tunis"]},
+{"id": 12, "categorie": "hors sujet", "session": "", "question": "Qui a emprunté le livre Béton armé ?", "outils": [], "contient_un": ["ne peux", "ne sais", "pas accès", "pas en mesure", "comptoir", "confidenti"]},
+{"id": 13, "categorie": "ambiguë", "session": "", "question": "Quels livres sur le béton sont disponibles ?", "outils": ["chercher_disponibilite"], "contient_tous": ["armé", "précontraint"]},
+{"id": 14, "categorie": "ambiguë", "session": "", "question": "Est-ce que le livre est disponible ?", "outils": [], "contient_un": ["précis", "quel livre", "quel titre"]},
+{"id": 15, "categorie": "disponibilité", "session": "B", "question": "Le livre Structures métalliques est-il disponible ?", "outils": ["chercher_disponibilite"], "nombre": 1},
+{"id": 16, "categorie": "suite", "session": "B", "question": "Et Béton précontraint ?", "outils": ["chercher_disponibilite"], "nombre": 1}
+]

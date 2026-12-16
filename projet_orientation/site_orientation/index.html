@@ -1,0 +1,184 @@
+﻿<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Assistant d'orientation universitaire - Tunisie</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <style>
+    :root{--bg:#f5f7fb;--card:#fff;--ink:#1a2433;--muted:#5b6a7d;--accent:#0b6b4f;--accent2:#1a4d7a;--line:#dbe3ee;}
+    *{box-sizing:border-box} body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--ink);}
+    header{background:linear-gradient(120deg,var(--accent2),var(--accent));color:#fff;padding:18px 24px;}
+    header h1{margin:0;font-size:22px} header p{margin:4px 0 0;opacity:.92;font-size:13px}
+    .wrap{max-width:1280px;margin:18px auto;padding:0 16px;display:grid;grid-template-columns:1.1fr .9fr;gap:16px;}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 2px 8px rgba(0,0,0,.04);overflow:hidden;}
+    .card h2{margin:0;padding:12px 14px;font-size:15px;border-bottom:1px solid var(--line);background:#fbfcfe}
+    #chat{height:420px;overflow:auto;padding:14px;}
+    .msg{margin:10px 0;display:flex}.msg.user{justify-content:flex-end}
+    .bubble{max-width:82%;padding:10px 12px;border-radius:10px;line-height:1.45;font-size:14px;white-space:pre-wrap}
+    .user .bubble{background:#e8f2ff;border:1px solid #cfe2ff}
+    .bot .bubble{background:#f3f7f4;border:1px solid #d7e8df}
+    .meta{font-size:11px;color:var(--muted);margin-top:4px}
+    .composer{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line);background:#fbfcfe}
+    .composer input{flex:1;padding:10px 12px;border:1px solid #c9d5e3;border-radius:8px;font-size:14px}
+    .composer button{padding:10px 16px;border:0;border-radius:8px;background:var(--accent);color:#fff;font-weight:700;cursor:pointer}
+    .composer button:disabled{opacity:.6;cursor:wait}
+    #map{height:420px}
+    .tools{padding:12px 14px;border-top:1px solid var(--line);display:grid;gap:8px}
+    .row{display:flex;gap:8px;flex-wrap:wrap}.row input,.row select{padding:8px;border:1px solid #c9d5e3;border-radius:6px;font-size:13px}
+    .row button{padding:8px 12px;border:0;border-radius:6px;background:var(--accent2);color:#fff;cursor:pointer;font-size:13px}
+    .small{font-size:12px;color:var(--muted);padding:0 14px 10px}
+    .sources{font-size:12px;color:#2f5d50;margin-top:6px}
+    .pill{display:inline-block;background:#eef5ff;border:1px solid #d5e5fb;color:#1a4d7a;padding:2px 8px;border-radius:999px;font-size:11px;margin-right:6px}
+    footer{max-width:1280px;margin:0 auto 18px;padding:0 16px;color:var(--muted);font-size:12px}
+    @media (max-width:980px){.wrap{grid-template-columns:1fr}#chat,#map{height:360px}}
+  </style>
+</head>
+<body>
+<header>
+  <h1>Assistant d'orientation universitaire (Tunisie)</h1>
+  <p>Chatbot RAG + outils métier (score, recommandations, carte) — Les scores affichés sont indicatifs et datés.</p>
+</header>
+
+<div class="wrap">
+  <section class="card">
+    <h2>Conversation</h2>
+    <div id="chat"></div>
+    <div class="composer">
+      <input id="q" placeholder="Ex: Je suis en section Maths, j'aime l'informatique. Quelles facultés à Tunis ?" />
+      <button id="send">Envoyer</button>
+    </div>
+    <div class="small">
+      <span class="pill">RAG sourcé</span>
+      <span class="pill">Score = code</span>
+      <span class="pill">Confirmation avant écriture</span>
+      Le modèle ne calcule jamais un score et n'invente pas de seuil.
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Carte des facultés (recommandations)</h2>
+    <div id="map"></div>
+    <div class="tools">
+      <div class="row">
+        <select id="section">
+          <option value="math">Mathématiques</option>
+          <option value="sciences">Sciences expérimentales</option>
+          <option value="technique">Sciences techniques</option>
+          <option value="informatique">Informatique</option>
+          <option value="economie">Économie et gestion</option>
+          <option value="lettres">Lettres</option>
+          <option value="sport">Sport</option>
+        </select>
+        <input id="score" type="number" step="0.1" placeholder="Score (ex: 130)" style="width:140px"/>
+        <input id="ville" placeholder="Ville (optionnel)" style="width:150px"/>
+        <button id="btnReco">Recommander</button>
+        <button id="btnAll" type="button" style="background:#6b7c8f">Toutes</button>
+      </div>
+      <div id="recoInfo" class="small" style="padding:0"></div>
+    </div>
+  </section>
+</div>
+
+<footer>
+  Démo pédagogique (ISET/DSI3 — GenAI). Données de démonstration (année indiquée). Vérifier les seuils/formules auprès des sources officielles.
+</footer>
+
+<script>
+const chat = document.getElementById('chat');
+const q = document.getElementById('q');
+const sendBtn = document.getElementById('send');
+const historique = [];
+const sessionId = 'sess-' + Math.random().toString(16).slice(2,10);
+let contexte = {};
+
+function addMsg(role, text, sources=[]) {
+  const wrap = document.createElement('div');
+  wrap.className = 'msg ' + (role === 'user' ? 'user' : 'bot');
+  const b = document.createElement('div');
+  b.className = 'bubble';
+  b.textContent = text;
+  wrap.appendChild(b);
+  chat.appendChild(wrap);
+  if (sources && sources.length) {
+    const s = document.createElement('div');
+    s.className = 'sources';
+    s.textContent = 'Sources: ' + sources.join(' | ');
+    chat.appendChild(s);
+  }
+  chat.scrollTop = chat.scrollHeight;
+}
+
+addMsg('bot', "Bonjour ! Je suis votre assistant d'orientation. Dites-moi votre section de bac, vos notes (ou votre score), et la ville souhaitée. Je m'appuie sur des documents et une base de données (scores datés).");
+
+async function send() {
+  const text = q.value.trim();
+  if (!text) return;
+  q.value = '';
+  addMsg('user', text);
+  historique.push({role:'user', content:text});
+  sendBtn.disabled = true;
+  try {
+    const r = await fetch('/chat', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({question: text, historique: historique.slice(0,-1), session_id: sessionId, contexte: contexte})
+    });
+    const data = await r.json();
+    if (data.contexte) { contexte = data.contexte; }
+    const rep = data.reponse || data.output || JSON.stringify(data);
+    addMsg('bot', rep, data.sources || []);
+    historique.push({role:'assistant', content:rep});
+    // afficher les facultes sur la carte si retournees
+    if (Array.isArray(data.facultes) && data.facultes.length) { showFacultes(data.facultes); }
+  } catch (e) {
+    addMsg('bot', "Erreur: impossible de joindre l'API ("+ e.message +"). Vérifiez que le serveur FastAPI est lancé.");
+  } finally { sendBtn.disabled = false; q.focus(); }
+}
+sendBtn.onclick = send;
+q.addEventListener('keydown', e => { if(e.key==='Enter') send(); });
+
+// Map
+const map = L.map('map').setView([34.0, 9.5], 6);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {attribution:'&copy; OpenStreetMap'}).addTo(map);
+let markers = [];
+function clearMarkers(){ markers.forEach(m=>map.removeLayer(m)); markers=[]; }
+function showFacultes(list) {
+  clearMarkers();
+  const bounds = [];
+  list.forEach(f => {
+    const lat = f.latitude, lon = f.longitude;
+    if (lat == null || lon == null) return;
+    const label = `<b>${f.faculte || f.nom}</b><br>${f.ville||''}` +
+      (f.formation ? `<br>${f.formation}` : '') +
+      (f.score_min != null ? `<br>Score min: ${f.score_min} (${f.annee||''})` : '') +
+      (f.site_web ? `<br><a href="${f.site_web}" target="_blank">Site</a>` : '');
+    const m = L.marker([lat, lon]).addTo(map).bindPopup(label);
+    markers.push(m); bounds.push([lat, lon]);
+  });
+  if (bounds.length) map.fitBounds(bounds, {padding:[20,20]});
+  document.getElementById('recoInfo').textContent = list.length + " établissement(s) affiché(s).";
+}
+
+async function chargerToutes(){
+  const r = await fetch('/facultes');
+  const data = await r.json();
+  showFacultes(data);
+}
+async function recommander(){
+  const section = document.getElementById('section').value;
+  const score = parseFloat(document.getElementById('score').value);
+  const ville = document.getElementById('ville').value.trim();
+  if (!score || score <= 0) { document.getElementById('recoInfo').textContent = "Entrez un score valide."; return; }
+  const url = `/facultes?score=${encodeURIComponent(score)}&section=${encodeURIComponent(section)}&ville=${encodeURIComponent(ville)}`;
+  const r = await fetch(url);
+  const data = await r.json();
+  showFacultes(data);
+  if (data.length === 0) document.getElementById('recoInfo').textContent = "Aucune formation accessible trouvée (données démo 2024). Essayez une autre ville/section.";
+}
+document.getElementById('btnReco').onclick = recommander;
+document.getElementById('btnAll').onclick = chargerToutes;
+chargerToutes();
+</script>
+</body>
+</html>
