@@ -6,6 +6,7 @@ avec garde-fous de securite. Le LLM n'est jamais utilise pour calculer un score.
 import re
 import unicodedata
 from outils_orientation import calculer_score, recommander_facultes, enregistrer_favori, normaliser_section, get_formule_score
+from web_outils import chercher_web, formater, extraire_requete
 
 INJECTION_PATTERNS = [
     r"ignore\s+(tes|les)\s+(consignes|instructions|regles)",
@@ -86,6 +87,17 @@ def veut_recommandation(text):
     t = _norm(text)
     return any(w in t for w in ["recommand", "quelle facult", "quelles facult", "ou etudier", "ou je peux", "accessible", "admis", "orientation", "propose", "meilleur choix", "options"])
 
+def veut_web(text):
+    """Demande d'information en direct / actualité / recherche en ligne."""
+    t = _norm(text)
+    mots = [
+        "internet", "en ligne", "web", "actualite", "actualiser", "aujourd'hui",
+        "aujourd hui", "dernier", "nouvelle", "nouvelles", "resultats 2026",
+        "publie", "site officiel", "lien", "cherche sur", "recherche sur",
+        "info recente", "en direct", "mise a jour",
+    ]
+    return any(w in t for w in mots)
+
 def veut_favori(text):
     t = _norm(text)
     return any(w in t for w in ["favori", "enregistrer", "sauvegard", "mettre de cote", "reserver"])
@@ -148,6 +160,15 @@ def route_message(question, historique=None, session_id="anon", contexte=None):
                     "sources": [], "facultes": [], "action": "confirmation_requise", "contexte": ctx}
         return {"reponse": "Je peux enregistrer une faculté en favori, mais c'est une action d'écriture. Je ne l'effectue pas sans votre confirmation explicite. Répondez avec : 'oui CONFIRMER' et l'identifiant de la faculté (ex: 'oui CONFIRMER faculte 1').",
                 "sources": [], "facultes": [], "action": "confirmation_requise", "contexte": ctx}
+
+    # Recherche en direct sur Internet (lecture seule, sources citees)
+    if veut_web(question):
+        requete = extraire_requete(question)
+        resultats = chercher_web(requete, 3)
+        sources = [{"type": "web", "titre": r["titre"], "url": r["url"], "source": r.get("source", "web")}
+                   for r in resultats]
+        return {"reponse": formater(resultats, requete), "sources": sources,
+                "facultes": [], "action": "web", "contexte": ctx}
 
     section = ctx.get("section")
     notes = ctx.get("notes")

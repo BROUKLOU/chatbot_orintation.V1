@@ -11,6 +11,7 @@ from urllib.parse import urlparse, parse_qs
 
 from outils_orientation import calculer_score, recommander_facultes, lister_facultes, enregistrer_favori
 from agent_orientation import route_message
+from web_outils import chercher_web, formater
 
 ICI = Path(__file__).parent
 INDEX = ICI / "site_orientation" / "index.html"
@@ -51,6 +52,14 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(200, body, "text/html; charset=utf-8")
         if p.path == "/health":
             return self._send(200, json_bytes({"status":"ok","mode":"sans_n8n_sans_fastapi","rag_disponible": rag is not None, "rag_erreur": rag_erreur}))
+        if p.path == "/web":
+            qs = parse_qs(p.query)
+            question = qs.get("q", [""])[0]
+            resultats = chercher_web(question, 3)
+            return self._send(200, json_bytes({
+                "action": "web", "question": question, "resultats": resultats,
+                "reponse": formater(resultats, question),
+            }))
         if p.path == "/facultes":
             qs = parse_qs(p.query)
             score = float(qs.get("score", ["0"])[0] or 0)
@@ -72,6 +81,13 @@ class Handler(BaseHTTPRequestHandler):
         except Exception:
             return self._send(400, json_bytes({"erreur":"JSON invalide"}))
 
+        if p.path == "/web":
+            question = str(data.get("question", ""))
+            resultats = chercher_web(question, 3)
+            return self._send(200, json_bytes({
+                "action": "web", "question": question, "resultats": resultats,
+                "reponse": formater(resultats, question),
+            }))
         if p.path == "/score":
             return self._send(200, json_bytes(calculer_score(section=data.get("section",""), notes=data.get("notes",{}))))
         if p.path == "/favori":

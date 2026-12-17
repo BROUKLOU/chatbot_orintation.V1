@@ -53,6 +53,10 @@ Les tests couvrent : formules officielles 2026 (7 sections), base 2026, recomman
 - Modèle local : `MODELE=ollama/llama3.2` dans `projet_orientation/.env` (copier `.env.example` si absent).
 - Reconstruction de l'index : `py -3 indexer_orientation.py`.
 
+## Internet en direct (recherche web)
+
+Le chatbot peut chercher sur Internet en lecture seule via `projet_orientation/web_outils.py` (Bing, repli Wikipedia). Demandez par exemple : « cherche sur internet les dernières informations sur l'orientation universitaire 2026 en Tunisie ». Le routeur renvoie l'action `web` avec titres, extraits et liens ; il ne résume pas et n'invente rien. Endpoint direct : `GET /web?q=...` ou `POST /web` avec `{"question": "..."}`.
+
 ## n8n (optionnel, mode hybride)
 
 Le mode sans n8n reste le fonctionnement principal. Deux workflows importables sont fournis dans `projet_orientation/n8n/` :
