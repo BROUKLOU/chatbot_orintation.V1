@@ -3,86 +3,87 @@
 <head>
   <meta charset="utf-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
-  <title>Assistant d'orientation universitaire - Tunisie</title>
+  <title>Assistant d'orientation — Tunisie</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <style>
-    :root{--bg:#f5f7fb;--card:#fff;--ink:#1a2433;--muted:#5b6a7d;--accent:#0b6b4f;--accent2:#1a4d7a;--line:#dbe3ee;}
-    *{box-sizing:border-box} body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--ink);}
-    header{background:linear-gradient(120deg,var(--accent2),var(--accent));color:#fff;padding:18px 24px;}
-    header h1{margin:0;font-size:22px} header p{margin:4px 0 0;opacity:.92;font-size:13px}
-    .wrap{max-width:1280px;margin:18px auto;padding:0 16px;display:grid;grid-template-columns:1.1fr .9fr;gap:16px;}
-    .card{background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 2px 8px rgba(0,0,0,.04);overflow:hidden;}
-    .card h2{margin:0;padding:12px 14px;font-size:15px;border-bottom:1px solid var(--line);background:#fbfcfe}
-    #chat{height:420px;overflow:auto;padding:14px;}
-    .msg{margin:10px 0;display:flex}.msg.user{justify-content:flex-end}
-    .bubble{max-width:82%;padding:10px 12px;border-radius:10px;line-height:1.45;font-size:14px;white-space:pre-wrap}
+    :root{--bg:#f6f8fb;--card:#fff;--ink:#172033;--muted:#64748b;--accent:#0b6b4f;--line:#dbe3ee;}
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--ink)}
+    header{background:var(--accent);color:#fff;padding:14px 18px}
+    header h1{margin:0;font-size:18px}
+    header p{margin:4px 0 0;font-size:12px;opacity:.9}
+    .wrap{max-width:820px;margin:14px auto;padding:0 12px}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 2px 10px rgba(15,23,42,.04);overflow:hidden}
+    #chat{height:min(62vh,560px);overflow:auto;padding:16px}
+    .msg{display:flex;margin:10px 0}
+    .msg.user{justify-content:flex-end}
+    .bubble{max-width:85%;padding:10px 13px;border-radius:12px;font-size:14px;line-height:1.45;white-space:pre-wrap}
     .user .bubble{background:#e8f2ff;border:1px solid #cfe2ff}
-    .bot .bubble{background:#f3f7f4;border:1px solid #d7e8df}
-    .meta{font-size:11px;color:var(--muted);margin-top:4px}
-    .composer{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line);background:#fbfcfe}
-    .composer input{flex:1;padding:10px 12px;border:1px solid #c9d5e3;border-radius:8px;font-size:14px}
-    .composer button{padding:10px 16px;border:0;border-radius:8px;background:var(--accent);color:#fff;font-weight:700;cursor:pointer}
-    .composer button:disabled{opacity:.6;cursor:wait}
-    #map{height:420px}
-    .tools{padding:12px 14px;border-top:1px solid var(--line);display:grid;gap:8px}
-    .row{display:flex;gap:8px;flex-wrap:wrap}.row input,.row select{padding:8px;border:1px solid #c9d5e3;border-radius:6px;font-size:13px}
-    .row button{padding:8px 12px;border:0;border-radius:6px;background:var(--accent2);color:#fff;cursor:pointer;font-size:13px}
-    .small{font-size:12px;color:var(--muted);padding:0 14px 10px}
-    .sources{font-size:12px;color:#2f5d50;margin-top:6px}
-    .pill{display:inline-block;background:#eef5ff;border:1px solid #d5e5fb;color:#1a4d7a;padding:2px 8px;border-radius:999px;font-size:11px;margin-right:6px}
-    footer{max-width:1280px;margin:0 auto 18px;padding:0 16px;color:var(--muted);font-size:12px}
-    @media (max-width:980px){.wrap{grid-template-columns:1fr}#chat,#map{height:360px}}
+    .bot .bubble{background:#f1f7f3;border:1px solid #d7e8df}
+    .sources{font-size:11px;color:var(--muted);margin:-4px 0 8px}
+    .quick{display:flex;gap:6px;flex-wrap:wrap;padding:10px 14px 0}
+    .quick button{font-size:12px;padding:6px 10px;border:1px solid var(--line);border-radius:999px;background:#f8fafc;color:var(--ink);cursor:pointer}
+    .composer{display:flex;gap:8px;padding:12px 14px}
+    .composer input{flex:1;padding:11px 13px;border:1px solid #c9d5e3;border-radius:9px;font-size:14px}
+    .composer button{padding:11px 18px;border:0;border-radius:9px;background:var(--accent);color:#fff;font-weight:700;cursor:pointer}
+    .composer button:disabled{opacity:.6}
+    details.card{margin-top:12px}
+    summary{cursor:pointer;padding:12px 14px;font-weight:700;font-size:14px;background:#fbfcfe;border-bottom:1px solid var(--line)}
+    #map{height:300px}
+    .filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:10px 14px;border-top:1px solid var(--line)}
+    .filters input,.filters select{padding:8px;border:1px solid #c9d5e3;border-radius:7px;font-size:13px}
+    .filters button{padding:8px 12px;border:0;border-radius:7px;background:var(--accent);color:#fff;cursor:pointer;font-size:13px}
+    .filters button.secondary{background:#64748b}
+    .hint{font-size:12px;color:var(--muted)}
+    footer{max-width:820px;margin:0 auto 16px;padding:0 12px;color:var(--muted);font-size:11px}
+    @media(max-width:600px){#chat{height:60vh}.bubble{max-width:92%}header h1{font-size:16px}}
   </style>
 </head>
 <body>
 <header>
-  <h1>Assistant d'orientation universitaire (Tunisie)</h1>
-  <p>Chatbot RAG + outils métier (score, recommandations, carte) — Les scores affichés sont indicatifs et datés.</p>
+  <h1>Assistant d'orientation — Tunisie</h1>
+  <p>Score 2026 · facultés · carte · réponses sourcées</p>
 </header>
 
-<div class="wrap">
+<main class="wrap">
   <section class="card">
-    <h2>Conversation</h2>
     <div id="chat"></div>
+    <div class="quick">
+      <button data-q="donne la formule de calcul du score bac informatique 2026">Formule 2026</button>
+      <button data-q="j'ai 134.5 en maths, quelles facultés à Tunis ?">134,5 · maths · Tunis</button>
+      <button data-q="Mets l'ISI Tunis en favori">Favori ISI Tunis</button>
+    </div>
     <div class="composer">
-      <input id="q" placeholder="Ex: Je suis en section Maths, j'aime l'informatique. Quelles facultés à Tunis ?" />
+      <input id="q" placeholder="Posez votre question…" autocomplete="off"/>
       <button id="send">Envoyer</button>
     </div>
-    <div class="small">
-      <span class="pill">RAG sourcé</span>
-      <span class="pill">Score = code</span>
-      <span class="pill">Confirmation avant écriture</span>
-      Le modèle ne calcule jamais un score et n'invente pas de seuil.
-    </div>
   </section>
 
-  <section class="card">
-    <h2>Carte des facultés (recommandations)</h2>
+  <details class="card" id="mapCard">
+    <summary>Carte et recherche rapide</summary>
     <div id="map"></div>
-    <div class="tools">
-      <div class="row">
-        <select id="section">
-          <option value="math">Mathématiques</option>
-          <option value="sciences">Sciences expérimentales</option>
-          <option value="technique">Sciences techniques</option>
-          <option value="informatique">Informatique</option>
-          <option value="economie">Économie et gestion</option>
-          <option value="lettres">Lettres</option>
-          <option value="sport">Sport</option>
-        </select>
-        <input id="score" type="number" step="0.1" placeholder="Score (ex: 130)" style="width:140px"/>
-        <input id="ville" placeholder="Ville (optionnel)" style="width:150px"/>
-        <button id="btnReco">Recommander</button>
-        <button id="btnAll" type="button" style="background:#6b7c8f">Toutes</button>
-      </div>
-      <div id="recoInfo" class="small" style="padding:0"></div>
+    <div class="filters">
+      <select id="section">
+        <option value="math">Mathématiques</option>
+        <option value="sciences">Sciences exp.</option>
+        <option value="technique">Sciences techniques</option>
+        <option value="informatique">Informatique</option>
+        <option value="economie">Économie et gestion</option>
+        <option value="lettres">Lettres</option>
+        <option value="sport">Sport</option>
+      </select>
+      <input id="score" type="number" step="0.1" placeholder="Score" style="width:100px"/>
+      <input id="ville" placeholder="Ville" style="width:120px"/>
+      <button id="btnReco">Chercher</button>
+      <button id="btnAll" class="secondary" type="button">Tout voir</button>
+      <span id="recoInfo" class="hint"></span>
     </div>
-  </section>
-</div>
+  </details>
+</main>
 
 <footer>
-  Projet pédagogique (ISET/DSI3 — GenAI). Données campagne 2026 (guide MESRS 2026) : les scores affichés sont les derniers orientés 2025, donnés à titre indicatif et non comme seuils officiels 2026.
+  Données campagne 2026 (guide MESRS). Les scores affichés sont les derniers orientés 2025, à titre indicatif — pas des seuils officiels 2026.
 </footer>
 
 <script>
@@ -104,13 +105,13 @@ function addMsg(role, text, sources=[]) {
   if (sources && sources.length) {
     const s = document.createElement('div');
     s.className = 'sources';
-    s.textContent = 'Sources: ' + sources.join(' | ');
+    s.textContent = 'Sources : ' + sources.map(x => x.source || x.type || x).join(' | ');
     chat.appendChild(s);
   }
   chat.scrollTop = chat.scrollHeight;
 }
 
-addMsg('bot', "Bonjour ! Je suis votre assistant d'orientation. Dites-moi votre section de bac, vos notes (ou votre score), et la ville souhaitée. Je m'appuie sur des documents et une base de données (scores datés).");
+addMsg('bot', "Bonjour ! Je peux calculer votre score 2026, proposer des facultés et répondre depuis le guide. Écrivez votre question.");
 
 async function send() {
   const text = q.value.trim();
@@ -122,66 +123,69 @@ async function send() {
   try {
     const r = await fetch('/chat', {
       method:'POST', headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({question: text, historique: historique.slice(0,-1), session_id: sessionId, contexte: contexte})
+      body: JSON.stringify({question:text, historique:historique.slice(0,-1), session_id:sessionId, contexte:contexte})
     });
     const data = await r.json();
-    if (data.contexte) { contexte = data.contexte; }
+    if (data.contexte) contexte = data.contexte;
     const rep = data.reponse || data.output || JSON.stringify(data);
     addMsg('bot', rep, data.sources || []);
     historique.push({role:'assistant', content:rep});
-    // afficher les facultes sur la carte si retournees
-    if (Array.isArray(data.facultes) && data.facultes.length) { showFacultes(data.facultes); }
+    if (Array.isArray(data.facultes) && data.facultes.length) showFacultes(data.facultes);
   } catch (e) {
-    addMsg('bot', "Erreur: impossible de joindre l'API ("+ e.message +"). Vérifiez que le serveur FastAPI est lancé.");
-  } finally { sendBtn.disabled = false; q.focus(); }
+    addMsg('bot', "Impossible de joindre le serveur local (port 8000). Vérifiez qu'il est lancé.");
+  } finally {
+    sendBtn.disabled = false;
+    q.focus();
+  }
 }
 sendBtn.onclick = send;
-q.addEventListener('keydown', e => { if(e.key==='Enter') send(); });
+q.addEventListener('keydown', e => { if (e.key === 'Enter') send(); });
+document.querySelectorAll('.quick button').forEach(b => {
+  b.onclick = () => { q.value = b.dataset.q; send(); };
+});
 
-// Map
 const map = L.map('map').setView([34.0, 9.5], 6);
-L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {attribution:'&copy; OpenStreetMap'}).addTo(map);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {attribution:'© OpenStreetMap'}).addTo(map);
 let markers = [];
-function clearMarkers(){ markers.forEach(m=>map.removeLayer(m)); markers=[]; }
+function clearMarkers(){ markers.forEach(m => map.removeLayer(m)); markers = []; }
 function showFacultes(list) {
   clearMarkers();
   const bounds = [];
   list.forEach(f => {
-    const lat = f.latitude, lon = f.longitude;
-    if (lat == null || lon == null) return;
-    const label = `<b>${f.faculte || f.nom}</b><br>${f.ville||''}` +
+    if (f.latitude == null || f.longitude == null) return;
+    const label = `<b>${f.faculte || f.nom}</b><br>${f.ville || ''}` +
       (f.formation ? `<br>${f.formation}` : '') +
-      (f.score_min != null ? `<br>Indicateur 2025: ${f.score_min}` : '') +
-      (f.annee ? `<br>Campagne: ${f.annee}` : '') +
-      (f.capacite != null ? `<br>Capacité 2026: ${f.capacite}` : '') +
-      (f.fs_formule ? `<br>FS 2026: ${f.fs_formule}` : '') +
+      (f.score_min != null ? `<br>Indicateur 2025 : ${f.score_min}` : '') +
+      (f.capacite != null ? `<br>Capacité 2026 : ${f.capacite}` : '') +
       (f.site_web ? `<br><a href="${f.site_web}" target="_blank">Site</a>` : '');
-    const m = L.marker([lat, lon]).addTo(map).bindPopup(label);
-    markers.push(m); bounds.push([lat, lon]);
+    const m = L.marker([f.latitude, f.longitude]).addTo(map).bindPopup(label);
+    markers.push(m); bounds.push([f.latitude, f.longitude]);
   });
   if (bounds.length) map.fitBounds(bounds, {padding:[20,20]});
-  document.getElementById('recoInfo').textContent = list.length + " établissement(s) affiché(s).";
+  document.getElementById('recoInfo').textContent = list.length + ' établissement(s).';
 }
+const mapCard = document.getElementById('mapCard');
+mapCard.addEventListener('toggle', () => { if (mapCard.open) setTimeout(() => map.invalidateSize(), 60); });
 
 async function chargerToutes(){
   const r = await fetch('/facultes');
-  const data = await r.json();
-  showFacultes(data);
+  showFacultes(await r.json());
 }
 async function recommander(){
   const section = document.getElementById('section').value;
   const score = parseFloat(document.getElementById('score').value);
   const ville = document.getElementById('ville').value.trim();
-  if (!score || score <= 0) { document.getElementById('recoInfo').textContent = "Entrez un score valide."; return; }
+  if (!score || score <= 0) { document.getElementById('recoInfo').textContent = 'Entrez un score.'; return; }
   const url = `/facultes?score=${encodeURIComponent(score)}&section=${encodeURIComponent(section)}&ville=${encodeURIComponent(ville)}`;
   const r = await fetch(url);
   const data = await r.json();
   showFacultes(data);
-  if (data.length === 0) document.getElementById('recoInfo').textContent = "Aucune formation selon l'indicateur 2025 (campagne 2026). Essayez une autre ville/section.";
+  if (!data.length) document.getElementById('recoInfo').textContent = 'Aucun résultat avec ces filtres.';
 }
 document.getElementById('btnReco').onclick = recommander;
 document.getElementById('btnAll').onclick = chargerToutes;
 chargerToutes();
+setTimeout(() => map.invalidateSize(), 200);
 </script>
 </body>
 </html>
