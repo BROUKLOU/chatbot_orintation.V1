@@ -82,7 +82,7 @@
 </div>
 
 <footer>
-  Démo pédagogique (ISET/DSI3 — GenAI). Données de démonstration (année indiquée). Vérifier les seuils/formules auprès des sources officielles.
+  Projet pédagogique (ISET/DSI3 — GenAI). Données campagne 2026 (guide MESRS 2026) : les scores affichés sont les derniers orientés 2025, donnés à titre indicatif et non comme seuils officiels 2026.
 </footer>
 
 <script>
@@ -151,7 +151,10 @@ function showFacultes(list) {
     if (lat == null || lon == null) return;
     const label = `<b>${f.faculte || f.nom}</b><br>${f.ville||''}` +
       (f.formation ? `<br>${f.formation}` : '') +
-      (f.score_min != null ? `<br>Score min: ${f.score_min} (${f.annee||''})` : '') +
+      (f.score_min != null ? `<br>Indicateur 2025: ${f.score_min}` : '') +
+      (f.annee ? `<br>Campagne: ${f.annee}` : '') +
+      (f.capacite != null ? `<br>Capacité 2026: ${f.capacite}` : '') +
+      (f.fs_formule ? `<br>FS 2026: ${f.fs_formule}` : '') +
       (f.site_web ? `<br><a href="${f.site_web}" target="_blank">Site</a>` : '');
     const m = L.marker([lat, lon]).addTo(map).bindPopup(label);
     markers.push(m); bounds.push([lat, lon]);
@@ -174,7 +177,7 @@ async function recommander(){
   const r = await fetch(url);
   const data = await r.json();
   showFacultes(data);
-  if (data.length === 0) document.getElementById('recoInfo').textContent = "Aucune formation accessible trouvée (données démo 2024). Essayez une autre ville/section.";
+  if (data.length === 0) document.getElementById('recoInfo').textContent = "Aucune formation selon l'indicateur 2025 (campagne 2026). Essayez une autre ville/section.";
 }
 document.getElementById('btnReco').onclick = recommander;
 document.getElementById('btnAll').onclick = chargerToutes;

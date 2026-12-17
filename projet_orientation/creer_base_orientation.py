@@ -1,15 +1,15 @@
-﻿# -*- coding: utf-8 -*-
+# -*- coding: utf-8 -*-
 # creer_base_orientation.py : cree orientation.db (SQLite) pour le chatbot d'orientation.
-# Donnees de demonstration (fictives mais structurees) : facultes, sections, offres (scores dates), favoris.
-# Les scores sont indicatifs (annee 2024) : a remplacer par les seuils officiels verifies.
+# Donnees 2026 : guide d'orientation MESRS 2026 + guide de capacites 2026 (resources/).
+# IMPORTANT : le "score_min" stocke le dernier score oriente 2025 (indicateur),
+# pas un seuil officiel 2026. Le guide 2026 precise que les seuils ne sont pas
+# fixes a l'avance et dependent du rang/competition (guide2026.pdf p.26).
 import sqlite3
 from pathlib import Path
-from datetime import date
 
 DB = Path(__file__).parent / "orientation.db"
 
 FACULTES = [
-    # (id, nom, ville, latitude, longitude, site_web)
     (1, "ISI Tunis (Institut Superieur d'Informatique)", "Tunis", 36.8131, 10.0639, "http://www.isi.rnu.tn"),
     (2, "ISET Radès", "Radès", 36.7681, 10.2753, "http://www.isetr.rnu.tn"),
     (3, "FST Tunis (Faculte des Sciences de Tunis)", "Tunis", 36.8336, 10.1478, "https://fst.rnu.tn"),
@@ -25,7 +25,6 @@ FACULTES = [
 ]
 
 SECTIONS = [
-    # (id, nom, domaine)
     (1, "Mathématiques", "sciences"),
     (2, "Sciences expérimentales", "sciences"),
     (3, "Sciences techniques", "technique"),
@@ -35,34 +34,35 @@ SECTIONS = [
     (7, "Sport", "sport"),
 ]
 
-# (faculte_id, section_id, score_min, annee, capacite, formation)
+# (id, faculte_id, section_id, score_min, annee_campagne, capacite, formation,
+#  score_statut, score_annee_reference, source_donnees, fs_formule, page_source)
 OFFRES = [
-    (1, 1, 120.0, 2024, 120, "Licence en Sciences de l'Informatique"),
-    (1, 5, 135.0, 2024, 60,  "Licence en Sciences de l'Informatique"),
-    (1, 3, 110.0, 2024, 90,  "Licence en Sciences de l'Informatique"),
-    (2, 1, 95.0,  2024, 150, "Licence Appliquee en Technologies de l'Informatique"),
-    (2, 3, 90.0,  2024, 150, "Licence Appliquee en Genie Electrique"),
-    (2, 5, 105.0, 2024, 120, "Licence Appliquee en Technologies de l'Informatique"),
-    (3, 1, 150.0, 2024, 200, "Licence en Informatique"),
-    (3, 2, 130.0, 2024, 180, "Licence en Informatique"),
-    (4, 1, 175.0, 2024, 120, "Cycle Ingenieur Informatique"),
-    (4, 5, 185.0, 2024, 60,  "Cycle Ingenieur Informatique"),
-    (5, 4, 110.0, 2024, 300, "Licence en Informatique de Gestion"),
-    (5, 1, 115.0, 2024, 150, "Licence en Informatique de Gestion"),
-    (6, 1, 100.0, 2024, 100, "Licence en Informatique & Multimedia"),
-    (6, 5, 115.0, 2024, 80,  "Licence en Informatique & Multimedia"),
-    (6, 3, 95.0,  2024, 100, "Licence en Informatique & Multimedia"),
-    (7, 4, 100.0, 2024, 350, "Licence en Informatique de Gestion"),
-    (8, 1, 92.0,  2024, 140, "Licence Appliquee en Technologies de l'Informatique"),
-    (8, 5, 100.0, 2024, 100, "Licence Appliquee en Technologies de l'Informatique"),
-    (9, 1, 140.0, 2024, 180, "Licence en Informatique"),
-    (9, 2, 125.0, 2024, 160, "Licence en Informatique"),
-    (10, 1, 105.0, 2024, 120, "Licence en Technologies de l'Information et Communication"),
-    (10, 3, 98.0,  2024, 120, "Licence en Technologies de l'Information et Communication"),
-    (11, 1, 185.0, 2024, 200, "Cycle Ingenieur"),
-    (11, 3, 175.0, 2024, 200, "Cycle Ingenieur"),
-    (12, 4, 120.0, 2024, 150, "Licence en Business Computing"),
-    (12, 1, 125.0, 2024, 100, "Licence en Business Computing"),
+    (1, 1, 1, 182.4, 2026, 25, "Licence en Sciences de l'Informatique", "indicateur_2025", 2025, "guide_2026_tp.pdf p.81 (MESRS 2026) ; score=dernier oriente 2025 (indicateur, non critere 2026)", "FG+(M+Info)/2", 81),
+    (2, 1, 5, 192.55, 2026, 48, "Licence en Sciences de l'Informatique", "indicateur_2025", 2025, "guide_2026_tp.pdf p.81 (MESRS 2026) ; score=dernier oriente 2025 (indicateur, non critere 2026)", "FG+(M+Algo)/2", 81),
+    (3, 1, 3, 178.78, 2026, 2, "Licence en Sciences de l'Informatique", "indicateur_2025", 2025, "guide_2026_tp.pdf p.81 (MESRS 2026) ; score=dernier oriente 2025 (indicateur, non critere 2026)", "FG+(M+Info)/2", 81),
+    (4, 2, 1, 132.82, 2026, 14, "Licence Appliquee en Technologies de l'Informatique", "indicateur_2025", 2025, "guide_2026_tp.pdf p.88 (MESRS 2026) ; score=dernier oriente 2025 (indicateur, non critere 2026)", "FG+(M+Info)/2", 88),
+    (5, 2, 3, 146.46, 2026, 14, "Licence Appliquee en Genie Electrique", "indicateur_2025", 2025, "guide_2026_tp.pdf p.88 (MESRS 2026) ; score=dernier oriente 2025 (indicateur, non critere 2026)", "FG+(M+Info)/2", 88),
+    (6, 2, 5, 160.67, 2026, 83, "Licence Appliquee en Technologies de l'Informatique", "indicateur_2025", 2025, "guide_2026_tp.pdf p.88 (MESRS 2026) ; score=dernier oriente 2025 (indicateur, non critere 2026)", "FG+(M+Algo)/2", 88),
+    (7, 3, 1, 119.82, 2026, 9, "Licence en Informatique", "indicateur_2025", 2025, "guide_2026_tp.pdf p.69 (MESRS 2026) ; score=dernier oriente 2025 (indicateur, non critere 2026)", "FG+(M+Info)/2", 69),
+    (8, 3, 2, 110.61, 2026, 17, "Licence en Informatique", "indicateur_2025", 2025, "guide_2026_tp.pdf p.69 (MESRS 2026) ; score=dernier oriente 2025 (indicateur, non critere 2026)", "FG+(M+Info)/2", 69),
+    (9, 4, 1, None, 2026, None, "Cycle Ingenieur Informatique", "non_communique", None, "etablissement a concours / non present dans le guide 2026 ; seuil non communique", None, None),
+    (10, 4, 5, None, 2026, None, "Cycle Ingenieur Informatique", "non_communique", None, "etablissement a concours / non present dans le guide 2026 ; seuil non communique", None, None),
+    (11, 5, 4, 143.77, 2026, 112, "Licence en Informatique de Gestion", "indicateur_2025", 2025, "guide_2026_tp.pdf p.57 (MESRS 2026) ; score=dernier oriente 2025 (indicateur, non critere 2026)", "FG+(M+ECO)/2", 57),
+    (12, 5, 1, 126.81, 2026, 30, "Licence en Informatique de Gestion", "indicateur_2025", 2025, "guide_2026_tp.pdf p.57 (MESRS 2026) ; score=dernier oriente 2025 (indicateur, non critere 2026)", "FG+M", 57),
+    (13, 6, 1, 98.14, 2026, 53, "Licence en Informatique & Multimedia", "indicateur_2025", 2025, "guide_2026_tp.pdf p.83 (MESRS 2026) ; score=dernier oriente 2025 (indicateur, non critere 2026)", "FG+(M+Info)/2", 83),
+    (14, 6, 5, 128.1, 2026, 185, "Licence en Informatique & Multimedia", "indicateur_2025", 2025, "guide_2026_tp.pdf p.83 (MESRS 2026) ; score=dernier oriente 2025 (indicateur, non critere 2026)", "FG+(M+Algo)/2", 83),
+    (15, 6, 3, 155.49, 2026, 8, "Licence en Informatique & Multimedia", "indicateur_2025", 2025, "guide_2026_tp.pdf p.83 (MESRS 2026) ; score=dernier oriente 2025 (indicateur, non critere 2026)", "FG+(M+Info)/2", 83),
+    (16, 7, 4, 93.34, 2026, 559, "Licence en Informatique de Gestion", "indicateur_2025", 2025, "guide_2026_tp.pdf p.58 (MESRS 2026) ; score=dernier oriente 2025 (indicateur, non critere 2026)", "FG+(M+ECO)/2", 58),
+    (17, 8, 1, 123.6, 2026, 10, "Licence Appliquee en Technologies de l'Informatique", "indicateur_2025", 2025, "guide_2026_tp.pdf p.89 (MESRS 2026) ; score=dernier oriente 2025 (indicateur, non critere 2026)", "FG+(M+Info)/2", 89),
+    (18, 8, 5, 151.61, 2026, 58, "Licence Appliquee en Technologies de l'Informatique", "indicateur_2025", 2025, "guide_2026_tp.pdf p.89 (MESRS 2026) ; score=dernier oriente 2025 (indicateur, non critere 2026)", "FG+(M+Algo)/2", 89),
+    (19, 9, 1, 99.4, 2026, 6, "Licence en Informatique", "indicateur_2025", 2025, "guide_2026_tp.pdf p.73 (MESRS 2026) ; score=dernier oriente 2025 (indicateur, non critere 2026)", "FG+(M+SP)/2", 73),
+    (20, 9, 2, 73.11, 2026, 75, "Licence en Informatique", "indicateur_2025", 2025, "guide_2026_tp.pdf p.73 (MESRS 2026) ; score=dernier oriente 2025 (indicateur, non critere 2026)", "FG+(M+SP)/2", 73),
+    (21, 10, 1, 136.78, 2026, 12, "Licence en Technologies de l'Information et Communication", "indicateur_2025", 2025, "guide_2026_tp.pdf p.82 (MESRS 2026) ; score=dernier oriente 2025 (indicateur, non critere 2026)", "FG+(M+Info)/2", 82),
+    (22, 10, 3, 171.65, 2026, 2, "Licence en Technologies de l'Information et Communication", "indicateur_2025", 2025, "guide_2026_tp.pdf p.82 (MESRS 2026) ; score=dernier oriente 2025 (indicateur, non critere 2026)", "FG+(M+Info)/2", 82),
+    (23, 11, 1, None, 2026, None, "Cycle Ingenieur", "non_communique", None, "etablissement a concours / non present dans le guide 2026 ; seuil non communique", None, None),
+    (24, 11, 3, None, 2026, None, "Cycle Ingenieur", "non_communique", None, "etablissement a concours / non present dans le guide 2026 ; seuil non communique", None, None),
+    (25, 12, 4, 150.01, 2026, 105, "Licence en Business Computing", "indicateur_2025", 2025, "guide_2026_tp.pdf p.69 (MESRS 2026) ; score=dernier oriente 2025 (indicateur, non critere 2026)", "FG+(M+Info)/2", 69),
+    (26, 12, 1, 122.76, 2026, 30, "Licence en Business Computing", "indicateur_2025", 2025, "guide_2026_tp.pdf p.69 (MESRS 2026) ; score=dernier oriente 2025 (indicateur, non critere 2026)", "FG+(M+Info)/2", 69),
 ]
 
 def creer(chemin=DB):
@@ -78,9 +78,11 @@ def creer(chemin=DB):
     cur.execute("""CREATE TABLE section(
         id INTEGER PRIMARY KEY, nom TEXT, domaine TEXT)""")
     cur.execute("""CREATE TABLE offre(
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        id INTEGER PRIMARY KEY,
         faculte_id INTEGER, section_id INTEGER,
         score_min REAL, annee INTEGER, capacite INTEGER, formation TEXT,
+        score_statut TEXT, score_annee_reference INTEGER,
+        source_donnees TEXT, fs_formule TEXT, page_source INTEGER,
         FOREIGN KEY(faculte_id) REFERENCES faculte(id),
         FOREIGN KEY(section_id) REFERENCES section(id))""")
     cur.execute("""CREATE TABLE favori(
@@ -89,7 +91,9 @@ def creer(chemin=DB):
         FOREIGN KEY(faculte_id) REFERENCES faculte(id))""")
     cur.executemany("INSERT INTO faculte VALUES(?,?,?,?,?,?)", FACULTES)
     cur.executemany("INSERT INTO section VALUES(?,?,?)", SECTIONS)
-    cur.executemany("INSERT INTO offre(faculte_id,section_id,score_min,annee,capacite,formation) VALUES(?,?,?,?,?,?)", OFFRES)
+    cur.executemany("""INSERT INTO offre(id,faculte_id,section_id,score_min,annee,capacite,formation,
+                     score_statut,score_annee_reference,source_donnees,fs_formule,page_source)
+                     VALUES(?,?,?,?,?,?,?,?,?,?,?,?)""", OFFRES)
     con.commit(); con.close()
     return chemin
 
@@ -98,5 +102,7 @@ if __name__ == "__main__":
     con = sqlite3.connect(DB)
     n = con.execute("SELECT count(*) FROM faculte").fetchone()[0]
     m = con.execute("SELECT count(*) FROM offre").fetchone()[0]
+    a = con.execute("SELECT annee, count(*) FROM offre GROUP BY annee").fetchall()
     con.close()
-    print(f"{n} facultes, {m} offres dans {DB.name} (annee 2024, donnees de demonstration)")
+    print(f"{n} facultes, {m} offres dans {DB.name} ({a})")
+    print("score_min = indicateur du dernier oriente 2025 (non seuil officiel 2026)")

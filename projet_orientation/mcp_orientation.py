@@ -28,11 +28,11 @@ def recommander_facultes(score: float, section: str, ville: str = "") -> str:
     v = ville.strip() or None
     r = _recommander(score=score, section=section, ville=v)
     if not r:
-        return f"Aucune formation trouvee pour section={section}, score={score}, ville={ville or 'toutes'}. (Donnees demo 2024)"
+        return f"Aucune formation trouvee pour section={section}, score={score}, ville={ville or 'toutes'}. (Campagne 2026, indicateur 2025)"
     lignes = []
     for x in r[:15]:
-        lignes.append(f"- {x['faculte']} ({x['ville']}) | {x['formation']} | score_min={x['score_min']} ({x['annee']}) | capacite={x['capacite']} | gps=({x['latitude']},{x['longitude']})")
-    return "Formations accessibles (donnees indicatives, annee affichee) :\n" + "\n".join(lignes)
+        lignes.append(f"- {x['faculte']} ({x['ville']}) | {x['formation']} | indicateur_2025={x['score_min']} (campagne {x['annee']}) | capacite_2026={x['capacite']} | fs={x['fs_formule']} | gps=({x['latitude']},{x['longitude']})")
+    return "Formations (campagne 2026, dernier oriente 2025 = indicateur, non seuil officiel) :\n" + "\n".join(lignes)
 
 @mcp.tool()
 def lister_facultes(ville: str = "") -> str:

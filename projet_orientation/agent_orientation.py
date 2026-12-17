@@ -177,10 +177,10 @@ def route_message(question, historique=None, session_id="anon", contexte=None):
         # section connue -> recommander
         facs = recommander_facultes(score, section, ville)
         if facs:
-            msg = f"Pour un score de {score} en section {section}" + (f" à {ville}" if ville else "") + f", {len(facs)} formation(s) accessible(s) (base de démonstration, année affichée) :\n"
+            msg = f"Pour un score de {score} en section {section}" + (f" à {ville}" if ville else "") + f", {len(facs)} formation(s) selon l'indicateur 2025 (campagne 2026) :\n"
             for f in facs[:10]:
-                msg += f"- {f['faculte']} ({f['ville']}) — {f['formation']} | score min {f['score_min']} ({f['annee']})\n"
-            msg += "\nLes pins sont affichés sur la carte. Vérifiez les seuils officiels de l'année en cours (guide MESRS)."
+                msg += f"- {f['faculte']} ({f['ville']}) — {f['formation']} | indicateur 2025 {f['score_min']} (campagne {f['annee']})\n"
+            msg += "\nLes pins sont affichés sur la carte. Le seuil 2026 n'est pas publié à l'avance : le score indiqué est le dernier orienté 2025 (indicateur)."
         else:
             # proposer des alternatives proches (meme section, autre ville / ou juste au-dessus du seuil)
             alt = recommander_facultes(score, section, None) if ville else []
@@ -200,22 +200,22 @@ def route_message(question, historique=None, session_id="anon", contexte=None):
                 con.close()
             except Exception:
                 proches = []
-            msg = f"Aucune formation accessible trouvée dans la base de démonstration pour score={score}, section={section}" + (f", ville={ville}" if ville else "") + "."
+            msg = f"Aucune formation accessible selon l'indicateur 2025 pour score={score}, section={section}" + (f", ville={ville}" if ville else "") + "."
             if proches:
-                msg += "\n\nFormations proches (même critère, score min au-dessus du vôtre) :"
+                msg += "\n\nFormations proches (indicateur 2025 au-dessus du vôtre) :"
                 for f in proches:
                     ecart = round(float(f['score_min']) - float(score), 2)
-                    msg += f"\n- {f['faculte']} ({f['ville']}) — {f['formation']} | score min {f['score_min']} ({f['annee']}) [écart +{ecart}]"
+                    msg += f"\n- {f['faculte']} ({f['ville']}) — {f['formation']} | indicateur 2025 {f['score_min']} (campagne {f['annee']}) [écart +{ecart}]"
             if alt and ville:
                 msg += f"\n\nAutres villes (même section/score) :"
                 for f in alt[:5]:
-                    msg += f"\n- {f['faculte']} ({f['ville']}) — {f['formation']} | score min {f['score_min']} ({f['annee']})"
+                    msg += f"\n- {f['faculte']} ({f['ville']}) — {f['formation']} | indicateur 2025 {f['score_min']} (campagne {f['annee']})"
                 facs = alt
-            msg += "\n\n⚠️ Données de démonstration (2024). Vérifiez les seuils officiels sur le guide MESRS de l'année en cours."
+            msg += "\n\n⚠️ Données 2026 (guide MESRS + guide des capacités 2026). Les scores affichés sont les derniers orientés 2025, donnés comme indicateurs et non comme seuils officiels 2026 (guide2026.pdf, p.26)."
         ctx["score"] = score
         ctx["section"] = section
         if ville: ctx["ville"] = ville
-        return {"reponse": msg, "sources": [{"type":"base_sql","annee":2024}], "facultes": facs, "action": "recommandation", "contexte": ctx}
+        return {"reponse": msg, "sources": [{"type":"base_sql","annee":2026}], "facultes": facs, "action": "recommandation", "contexte": ctx}
 
     # Calcul de score (outil fiable)
     if notes and section and (veut_score(question) or ("score" in _norm(question))):
@@ -233,11 +233,11 @@ def route_message(question, historique=None, session_id="anon", contexte=None):
         if veut_recommandation(question) or ville:
             facs = recommander_facultes(res['score'], section, ville)
             if facs:
-                msg += f"\n\nFormations accessibles ({len(facs)})" + (f" à {ville}" if ville else "") + " (données indicatives, année affichée sur la carte) :\n"
+                msg += f"\n\nFormations selon l'indicateur 2025 ({len(facs)})" + (f" à {ville}" if ville else "") + " (campagne 2026, indicateur 2025) :\n"
                 for f in facs[:8]:
-                    msg += f"- {f['faculte']} ({f['ville']}) — {f['formation']} | score min {f['score_min']} ({f['annee']})\n"
+                    msg += f"- {f['faculte']} ({f['ville']}) — {f['formation']} | indicateur 2025 {f['score_min']} (campagne {f['annee']})\n"
             else:
-                msg += f"\n\nAucune formation accessible trouvée dans la base de démonstration pour ce score/section" + (f" à {ville}" if ville else "") + "."
+                msg += f"\n\nAucune formation accessible selon l'indicateur 2025 pour ce score/section" + (f" à {ville}" if ville else "") + "."
                 # alternatives proches
                 try:
                     import sqlite3
@@ -255,16 +255,16 @@ def route_message(question, historique=None, session_id="anon", contexte=None):
                 except Exception:
                     proches = []
                 if proches:
-                    msg += "\nFormations proches (score min au-dessus du vôtre) :"
+                    msg += "\nFormations proches (indicateur 2025 au-dessus du vôtre) :"
                     for fp in proches:
                         ecart = round(float(fp['score_min']) - float(res['score']), 2)
-                        msg += f"\n- {fp['faculte']} ({fp['ville']}) — {fp['formation']} | score min {fp['score_min']} ({fp['annee']}) [écart +{ecart}]"
+                        msg += f"\n- {fp['faculte']} ({fp['ville']}) — {fp['formation']} | indicateur 2025 {fp['score_min']} (campagne {fp['annee']}) [écart +{ecart}]"
                 if ville:
                     alt = recommander_facultes(res['score'], res['section'], None)
                     if alt:
                         msg += "\nAutres villes (même section/score) :"
                         for f in alt[:5]:
-                            msg += f"\n- {f['faculte']} ({f['ville']}) — {f['formation']} | score min {f['score_min']} ({f['annee']})"
+                            msg += f"\n- {f['faculte']} ({f['ville']}) — {f['formation']} | indicateur 2025 {f['score_min']} (campagne {f['annee']})"
                         facs = alt
         ctx["score"] = res["score"]
         ctx["section"] = res["section"]
@@ -274,9 +274,9 @@ def route_message(question, historique=None, session_id="anon", contexte=None):
     if score is not None and section and (veut_recommandation(question) or "facult" in _norm(question) or "ou" in _norm(question)):
         facs = recommander_facultes(score, section, ville)
         if facs:
-            msg = f"Pour un score de {score} en section {section}" + (f" à {ville}" if ville else "") + f", {len(facs)} formation(s) accessible(s) (données de démonstration, année affichée) :\n"
+            msg = f"Pour un score de {score} en section {section}" + (f" à {ville}" if ville else "") + f", {len(facs)} formation(s) selon l'indicateur 2025 (campagne 2026) :\n"
             for f in facs[:10]:
-                msg += f"- {f['faculte']} ({f['ville']}) — {f['formation']} | score min {f['score_min']} ({f['annee']})\n"
+                msg += f"- {f['faculte']} ({f['ville']}) — {f['formation']} | indicateur 2025 {f['score_min']} (campagne {f['annee']})\n"
             msg += "\nLes pins sont affichés sur la carte. Vérifiez les seuils officiels de l'année en cours."
         else:
             alt = recommander_facultes(score, section, None) if ville else []
@@ -296,22 +296,22 @@ def route_message(question, historique=None, session_id="anon", contexte=None):
                 con.close()
             except Exception:
                 proches = []
-            msg = f"Aucune formation accessible trouvée dans la base de démonstration pour score={score}, section={section}" + (f", ville={ville}" if ville else "") + "."
+            msg = f"Aucune formation accessible selon l'indicateur 2025 pour score={score}, section={section}" + (f", ville={ville}" if ville else "") + "."
             if proches:
-                msg += "\n\nFormations proches (même critère, score min au-dessus du vôtre) :"
+                msg += "\n\nFormations proches (indicateur 2025 au-dessus du vôtre) :"
                 for fp in proches:
                     ecart = round(float(fp['score_min']) - float(score), 2)
-                    msg += f"\n- {fp['faculte']} ({fp['ville']}) — {fp['formation']} | score min {fp['score_min']} ({fp['annee']}) [écart +{ecart}]"
+                    msg += f"\n- {fp['faculte']} ({fp['ville']}) — {fp['formation']} | indicateur 2025 {fp['score_min']} (campagne {fp['annee']}) [écart +{ecart}]"
             if alt and ville:
                 msg += f"\n\nAutres villes (même section/score) :"
                 for f in alt[:5]:
-                    msg += f"\n- {f['faculte']} ({f['ville']}) — {f['formation']} | score min {f['score_min']} ({f['annee']})"
+                    msg += f"\n- {f['faculte']} ({f['ville']}) — {f['formation']} | indicateur 2025 {f['score_min']} (campagne {f['annee']})"
                 facs = alt
-            msg += "\n\n⚠️ Données de démonstration (2024). Vérifiez les seuils officiels sur le guide MESRS de l'année en cours."
+            msg += "\n\n⚠️ Données 2026 (guide MESRS + guide des capacités 2026). Les scores affichés sont les derniers orientés 2025, donnés comme indicateurs et non comme seuils officiels 2026 (guide2026.pdf, p.26)."
         ctx["score"] = score
         ctx["section"] = section
         if ville: ctx["ville"] = ville
-        return {"reponse": msg, "sources": [{"type":"base_sql","annee":2024}], "facultes": facs, "action": "recommandation", "contexte": ctx}
+        return {"reponse": msg, "sources": [{"type":"base_sql","annee":2026}], "facultes": facs, "action": "recommandation", "contexte": ctx}
 
     # Manque d'infos pour un calcul/reco
     if veut_score(question) and not notes and score is None:

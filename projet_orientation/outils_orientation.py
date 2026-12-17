@@ -202,14 +202,16 @@ def calculer_score(section: str, notes: dict) -> dict:
     return res
 
 def recommander_facultes(score: float, section: str, ville: str | None = None) -> list:
-    """Liste les formations accessibles (score >= score_min) depuis orientation.db.
-    Donnees datees (annee)."""
+    """Liste les formations (campagne 2026) depuis orientation.db.
+    score_min = dernier oriente 2025 (indicateur, non seuil officiel 2026)."""
     sec = normaliser_section(section)
     con = sqlite3.connect(f"{DB.resolve().as_uri()}?mode=ro", uri=True)
     con.row_factory = sqlite3.Row
     try:
         rows = con.execute('''SELECT f.id as faculte_id, f.nom as faculte, f.ville, f.latitude, f.longitude, f.site_web,
-                      o.formation, o.score_min, o.annee, o.capacite, s.nom as section_nom
+                      o.formation, o.score_min, o.annee, o.capacite, o.score_statut,
+                      o.score_annee_reference, o.source_donnees, o.fs_formule, o.page_source,
+                      s.nom as section_nom
                FROM offre o
                JOIN faculte f ON f.id=o.faculte_id
                JOIN section s ON s.id=o.section_id''').fetchall()
@@ -223,12 +225,14 @@ def recommander_facultes(score: float, section: str, ville: str | None = None) -
     noms = [_norm(x) for x in section_map.get(sec, [sec])]
     res = []
     for r in rows:
-        if _norm(r["section_nom"]) in noms and float(score) >= float(r["score_min"]):
+        sm = r["score_min"]
+        if _norm(r["section_nom"]) in noms and sm is not None and float(score) >= float(sm):
             item = dict(r)
             item.pop("section_nom", None)
             if ville is None or _norm(item["ville"]) == _norm(ville):
                 res.append(item)
-    res.sort(key=lambda x: (-float(x["score_min"]), x["ville"], x["faculte"]))
+    res.sort(key=lambda x: (-(float(x["score_min"]) if x["score_min"] is not None else 0),
+                            x["ville"], x["faculte"]))
     return res
 
 def enregistrer_favori(faculte_id: int, session_id: str, confirmation: str) -> dict:

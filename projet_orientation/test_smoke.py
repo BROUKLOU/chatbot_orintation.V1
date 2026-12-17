@@ -2,9 +2,10 @@
 """test_smoke.py : tests de fumee locaux (sans LLM, sans n8n).
 Verifie la base, les outils metier, et la logique de securite + routeur.
 """
+import sqlite3
 from outils_orientation import (
     calculer_score, recommander_facultes, enregistrer_favori, lister_facultes,
-    get_formule_score, normaliser_section,
+    get_formule_score, normaliser_section, DB,
 )
 from agent_orientation import route_message
 
@@ -37,11 +38,23 @@ def test_formules_officielles_2026():
     assert r["score"] == 124.0 and not r.get("matieres_manquantes"), r
     print("OK formules officielles 2026 (7 sections) + alias matieres")
 
+def test_base_2026():
+    con = sqlite3.connect(f"{DB.resolve().as_uri()}?mode=ro", uri=True)
+    years = [row[0] for row in con.execute("SELECT DISTINCT annee FROM offre")]
+    statuts = dict(con.execute("SELECT score_statut, COUNT(*) FROM offre GROUP BY score_statut"))
+    con.close()
+    assert years == [2026], years
+    assert statuts.get("indicateur_2025", 0) >= 20, statuts
+    print("OK base 2026:", statuts)
+
 def test_reco():
     r = recommander_facultes(134.5, "math")
     assert isinstance(r, list) and len(r) > 0
     assert all("latitude" in x and "longitude" in x for x in r)
-    print("OK reco:", len(r), "formations")
+    assert all(x["annee"] == 2026 for x in r)
+    assert all(x["score_statut"] == "indicateur_2025" for x in r)
+    assert any(x["fs_formule"] for x in r)
+    print("OK reco:", len(r), "formations (campagne 2026, indicateurs 2025)")
 
 def test_reco_ville():
     r = recommander_facultes(134.5, "math", ville="Tunis")
@@ -85,6 +98,6 @@ def test_route_favori_confirmation():
     print("OK route favori confirmation")
 
 if __name__ == "__main__":
-    test_score(); test_formules_officielles_2026(); test_reco(); test_reco_ville(); test_favori_refuse(); test_favori_ok(); test_lister()
+    test_score(); test_formules_officielles_2026(); test_base_2026(); test_reco(); test_reco_ville(); test_favori_refuse(); test_favori_ok(); test_lister()
     test_route_injection(); test_route_reco(); test_route_score(); test_route_favori_confirmation()
     print("Tous les tests de fumee passent.")
