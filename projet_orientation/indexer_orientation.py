@@ -30,15 +30,21 @@ def charger_documents():
             p.metadata.setdefault("type", "guide_pdf")
             p.metadata.setdefault("statut", "en_vigueur")
         docs.extend(pages)
-    # TXT (ex: historiques scores extraits des xlsx)
+    # TXT (XLSX convertis en UTF-8 propre) et CSV (donnees 2026 extraites de la base)
     from langchain_core.documents import Document
     for txt in txts:
         content = txt.read_text(encoding='utf-8', errors='ignore').strip()
         if not content:
             continue
-        meta = {"file_name": txt.name, "type": "historique_scores", "statut": "historique"}
+        meta = {"file_name": txt.name, "type": "historique_scores", "statut": "historique", "page_label": "1"}
         docs.append(Document(page_content=content, metadata=meta))
-    print(f"{len(docs)} documents/pages charges ({len(pdfs)} PDF, {len(txts)} TXT)." )
+    for csvf in sorted(DOSSIER_DOCS.glob("*.csv")):
+        content = csvf.read_text(encoding='utf-8', errors='ignore').strip()
+        if not content:
+            continue
+        meta = {"file_name": csvf.name, "type": "donnees_2026", "statut": "en_vigueur", "page_label": "1"}
+        docs.append(Document(page_content=content, metadata=meta))
+    print(f"{len(docs)} documents/pages charges ({len(pdfs)} PDF, {len(txts)} TXT, {len(list(DOSSIER_DOCS.glob('*.csv')))} CSV).")
     return docs
 
 def main():

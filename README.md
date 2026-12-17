@@ -40,6 +40,12 @@ py -3 test_smoke.py
 
 Les tests couvrent : formules officielles 2026 (7 sections), base 2026, recommandations, écriture favori protégée par confirmation, refus d'injection et routage.
 
+## TP7 / TP9 — preuves exécutées
+
+- `projet_orientation/nettoyer_resources.py` convertit les 24 XLSX en TXT UTF-8 propres et exporte les offres 2026 en CSV ; `indexer_orientation.py` les indexe (974 chunks).
+- `projet_orientation/mesurer_orientation.py` branche les scripts fournis `mesure.py` / `techniques_rag.py` sur le RAG et écrit `tableau_comparatif.md` (V0, hybride, consignes, seuil). Décisions dans `decisions_rag.md` : hybride et consignes gardés, seuil écarté.
+- `projet_orientation/evaluer.py` (adapté de `code/evaluer.py`) joue 12 questions × 3 essais contre `http://127.0.0.1:8000/chat`. `attaque_orientation.py` injecte puis retire des pièges ; `comparer.py avant apres` montre 100 % avant/après. Voir `resultats_securite.md`.
+
 ## RAG (optionnel mais activé)
 
 - Corpus : `resources/` → `projet_orientation/documents_orientation/` (PDF + TXT).

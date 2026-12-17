@@ -53,9 +53,15 @@ def appeler(prompt, **donnees):
     """Un appel au modele : prompt | llm | texte (relance si quota atteint)."""
     return rag.avec_reessai((prompt | llm | StrOutputParser()).invoke, donnees)
 
-def chercher(question, k=TOP_K, filtre=None):
-    """Les k passages les plus proches. filtre: dict metadonnees (ex: {"ville": "Sfax"})."""
-    return rag.vers_chunks(vs.similarity_search_with_score(question, k=k, filter=filtre))
+def chercher(question, k=TOP_K, filtre=None, types=None, statut=None):
+    """Les k passages les plus proches. Compatible avec les techniques du TP7 :
+    filtre=dict metadata, types=['guide_pdf', ...], statut='en_vigueur'|'historique'."""
+    f = dict(filtre or {})
+    if types:
+        f["type"] = {"$in": types}
+    if statut:
+        f["statut"] = statut
+    return rag.vers_chunks(vs.similarity_search_with_score(question, k=k, filter=f or None))
 
 def source_de(p, avec_statut=False):
     m = p.metadata

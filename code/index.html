@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bibliothèque Ibn Rochd · Assistant</title>
+<style>
+  :root {
+    --fond: #f6f5f1; --carte: #ffffff; --texte: #1d2430; --discret: #5d6675; --trait: #d9d6cc;
+    --accent: #1f5f8b; --accent-texte: #ffffff; --bulle-user: #e3eef6; --bulle-bot: #f0eee7; --alerte: #a3281c;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --fond: #14181f; --carte: #1c222b; --texte: #e6e9ee; --discret: #9aa4b2; --trait: #323b48;
+      --accent: #6fb2dd; --accent-texte: #0f141a; --bulle-user: #223446; --bulle-bot: #262d38; --alerte: #ff8a7a;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--fond); color: var(--texte); font: 16px/1.5 system-ui, "Segoe UI", sans-serif; }
+  header { padding: 18px 24px 4px; }
+  header h1 { margin: 0; font-size: 1.3rem; }
+  header p { margin: 2px 0 0; color: var(--discret); font-size: .92rem; }
+  main { display: grid; grid-template-columns: 3fr 2fr; gap: 16px; padding: 16px 24px 24px; max-width: 1180px; margin: 0 auto; }
+  @media (max-width: 860px) { main { grid-template-columns: 1fr; } }
+  section { background: var(--carte); border: 1px solid var(--trait); border-radius: 10px; padding: 14px 16px; display: flex; flex-direction: column; }
+  h2 { margin: 0 0 2px; font-size: 1.05rem; }
+  .legende { margin: 0 0 10px; color: var(--discret); font-size: .85rem; }
+  #fil { flex: 1; min-height: 280px; max-height: 52vh; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding: 4px 2px 10px; }
+  .msg { max-width: 88%; padding: 8px 12px; border-radius: 10px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .msg.user { align-self: flex-end; background: var(--bulle-user); }
+  .msg.bot { align-self: flex-start; background: var(--bulle-bot); }
+  .msg.erreur { align-self: flex-start; border: 1px solid var(--alerte); color: var(--alerte); background: transparent; }
+  .meta { display: block; margin-top: 6px; font-size: .8rem; color: var(--discret); }
+  .rangee { display: flex; gap: 8px; margin-top: 4px; }
+  input[type="text"] { flex: 1; min-width: 0; padding: 9px 11px; border: 1px solid var(--trait); border-radius: 8px; background: var(--fond); color: var(--texte); font: inherit; }
+  button { padding: 9px 14px; border: 0; border-radius: 8px; background: var(--accent); color: var(--accent-texte); font: inherit; font-weight: 600; cursor: pointer; }
+  button.secondaire { background: transparent; color: var(--discret); border: 1px solid var(--trait); font-weight: 400; }
+  button:disabled { opacity: .55; cursor: wait; }
+  input:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  #resultat { margin-top: 12px; min-height: 60px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  #resultat ul { margin: 6px 0 0; padding-left: 18px; font-size: .85rem; color: var(--discret); }
+  .erreur-texte { color: var(--alerte); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Bibliothèque universitaire Ibn Rochd</h1>
+  <p>Un même RAG, deux déploiements : un assistant conversationnel, et une fonction appelée par le site.</p>
+</header>
+
+<main>
+  <section aria-labelledby="t-chat">
+    <h2 id="t-chat">Assistant conversationnel</h2>
+    <p class="legende">Toutes les questions passent par le RAG. L’historique est renvoyé à chaque appel puis reformulé avant la recherche.</p>
+    <div id="fil" role="log" aria-live="polite"></div>
+    <div class="rangee">
+      <input id="question" type="text" placeholder="Posez une question sur le règlement, les services, les livres…" aria-label="Votre question">
+      <button id="envoyer">Envoyer</button>
+    </div>
+    <div class="rangee"><button id="raz" class="secondaire">Nouvelle conversation</button></div>
+  </section>
+
+  <section aria-labelledby="t-livre">
+    <h2 id="t-livre">Consulter un livre</h2>
+    <p class="legende">Cette zone appelle la fonction <code>consulter_livre</code> : le RAG sur les fiches du catalogue seulement, sans historique. C’est le développeur qui décide d’appeler le RAG ici.</p>
+    <div class="rangee">
+      <input id="livre" type="text" placeholder="Ex. : un livre sur les sols" aria-label="Votre recherche de livre">
+      <button id="chercher">Consulter</button>
+    </div>
+    <div id="resultat" aria-live="polite"></div>
+  </section>
+</main>
+
+<script>
+  // Le serveur ne garde aucune conversation : c’est le navigateur qui la retient et la renvoie.
+  let historique = [];
+
+  const fil = document.getElementById("fil");
+  const champ = document.getElementById("question");
+  const boutonEnvoyer = document.getElementById("envoyer");
+
+  async function appeler(route, corps) {
+    const r = await fetch(route, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(corps) });
+    if (r.status === 404 || r.status === 405) throw new Error("La route " + route + " n’existe pas encore : complétez app.py.");
+    if (!r.ok) throw new Error("Erreur " + r.status + " : " + (await r.text()).slice(0, 300));
+    return r.json();
+  }
+
+  function ajouter(classe, texte, meta) {
+    const d = document.createElement("div");
+    d.className = "msg " + classe;
+    d.textContent = texte;                       // textContent : le texte du modèle n’est jamais interprété comme du HTML
+    (meta || []).forEach(ligne => {
+      const m = document.createElement("span");
+      m.className = "meta";
+      m.textContent = ligne;
+      d.appendChild(m);
+    });
+    fil.appendChild(d);
+    fil.scrollTop = fil.scrollHeight;
+    return d;
+  }
+
+  async function envoyer() {
+    const question = champ.value.trim();
+    if (!question) return;
+    champ.value = "";
+    ajouter("user", question);
+    const attente = ajouter("bot", "…");
+    boutonEnvoyer.disabled = true;
+    try {
+      const r = await appeler("/chat", { question: question, historique: historique });
+      attente.remove();
+      const meta = [];
+      if (r.question_reecrite && r.question_reecrite !== question) meta.push("Question reformulée : " + r.question_reecrite);
+      if (r.sources && r.sources.length) meta.push("Sources consultées : " + r.sources.join(" · "));
+      ajouter("bot", r.reponse, meta);
+      historique.push({ role: "user", content: question }, { role: "assistant", content: r.reponse });
+    } catch (e) {
+      attente.remove();
+      ajouter("erreur", e.message);
+    } finally {
+      boutonEnvoyer.disabled = false;
+      champ.focus();
+    }
+  }
+
+  boutonEnvoyer.addEventListener("click", envoyer);
+  champ.addEventListener("keydown", e => { if (e.key === "Enter") envoyer(); });
+  document.getElementById("raz").addEventListener("click", () => { historique = []; fil.textContent = ""; champ.focus(); });
+
+  const champLivre = document.getElementById("livre");
+  const boutonLivre = document.getElementById("chercher");
+  const resultat = document.getElementById("resultat");
+
+  async function consulter() {
+    const question = champLivre.value.trim();
+    if (!question) return;
+    boutonLivre.disabled = true;
+    resultat.textContent = "…";
+    try {
+      const r = await appeler("/livre", { question: question });
+      resultat.textContent = r.reponse;
+      if (r.sources && r.sources.length) {
+        const ul = document.createElement("ul");
+        r.sources.forEach(s => { const li = document.createElement("li"); li.textContent = s; ul.appendChild(li); });
+        resultat.appendChild(ul);
+      }
+    } catch (e) {
+      resultat.textContent = "";
+      const p = document.createElement("span");
+      p.className = "erreur-texte";
+      p.textContent = e.message;
+      resultat.appendChild(p);
+    } finally {
+      boutonLivre.disabled = false;
+    }
+  }
+  boutonLivre.addEventListener("click", consulter);
+  champLivre.addEventListener("keydown", e => { if (e.key === "Enter") consulter(); });
+</script>
+</body>
+</html>

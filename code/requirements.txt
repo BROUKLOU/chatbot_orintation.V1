@@ -1,0 +1,13 @@
+# Paquets du TP RAG :  pip install -r requirements.txt
+langchain-community
+langchain-text-splitters
+langchain-chroma
+langchain-litellm
+sentence-transformers
+pypdf
+python-dotenv
+pandas
+diskcache
+fastapi
+uvicorn
+httpx2

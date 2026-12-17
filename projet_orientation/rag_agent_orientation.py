@@ -6,8 +6,8 @@ apres la mesure TP7 (partie 6 du notebook de mesure).
 import orientation_rag as ragmod
 import techniques_rag as tr
 
-HYBRIDE = False     # True si garde apres mesure (TP7)
-CONSIGNES = False   # True si garde apres mesure (TP7)
+HYBRIDE = True      # TP7 : gardé (hit@k 0.17 -> 0.50, MRR 0.06 -> 0.29)
+CONSIGNES = True    # TP7 : gardé (Q2 refus OK, citations 0/0 -> 2/2)
 
 tr.brancher(vs=ragmod.vs, appeler=ragmod.appeler, chercher=ragmod.chercher,
             repondre=ragmod.repondre, reformuler=ragmod.reformuler, questions=[],
