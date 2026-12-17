@@ -1,0 +1,202 @@
+{
+  "name": "Orientation Chatbot - Pont n8n vers /chat (sans n8n requis en support)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "orientation-chat",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "8513333f-f40f-425e-ab63-63228b92c911",
+      "name": "Webhook Chat Orientation",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "0068bcc6-9164-4951-83ed-6fec94e2c2fe"
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "417eda03-418e-471b-8d96-23dd3d14e6b4",
+              "name": "question",
+              "value": "={{ $json.body.question || $json.query.question || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "22a8ff44-e3dc-414d-8753-e49363245e4a",
+              "name": "session_id",
+              "value": "={{ $json.body.session_id || 'n8n-session' }}",
+              "type": "string"
+            },
+            {
+              "id": "37be370e-3395-442e-bba3-b0ab3ae03353",
+              "name": "contexte",
+              "value": "={{ $json.body.contexte || {} }}",
+              "type": "object"
+            }
+          ]
+        },
+        "includeOtherFields": false,
+        "options": {}
+      },
+      "id": "e3debc4b-6694-4ca6-a498-bd1176d9b6e7",
+      "name": "Normaliser la question",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8000/chat",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ question: $json.question, historique: [], session_id: $json.session_id, contexte: $json.contexte }) }}",
+        "options": {}
+      },
+      "id": "1d5e4ac5-298a-48dc-8256-e0bcb3af5338",
+      "name": "Routeur local /chat",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "cd551e00-d838-41cc-8207-5f6888f41539",
+              "leftValue": "={{ $json.action }}",
+              "rightValue": "confirmation_requise",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "e188497e-ea22-4af4-bee8-3a949f71f5a4",
+      "name": "Favori ?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        660,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { action: $json.action, reponse: $json.reponse } }}",
+        "options": {}
+      },
+      "id": "442ac3c9-e7d2-4c0f-809d-771f6d46df3c",
+      "name": "Reponse confirmation",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        880,
+        -120
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { action: $json.action, reponse: $json.reponse, sources: $json.sources, facultes: $json.facultes, contexte: $json.contexte } }}",
+        "options": {}
+      },
+      "id": "3d45ffec-d00e-4705-8345-b59b656857cd",
+      "name": "Reponse chat",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        880,
+        120
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook Chat Orientation": {
+      "main": [
+        [
+          {
+            "node": "Normaliser la question",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normaliser la question": {
+      "main": [
+        [
+          {
+            "node": "Routeur local /chat",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Routeur local /chat": {
+      "main": [
+        [
+          {
+            "node": "Favori ?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Favori ?": {
+      "main": [
+        [
+          {
+            "node": "Reponse confirmation",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Reponse chat",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "c40465e2-e6dc-4c92-9300-8205c8fc44ac",
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "id": "ba1b10a8-b84f-410f-89a2-a8321f25bba2",
+  "tags": []
+}

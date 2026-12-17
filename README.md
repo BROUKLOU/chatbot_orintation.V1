@@ -47,6 +47,15 @@ Les tests couvrent : formules officielles 2026 (7 sections), base 2026, recomman
 - Modèle local : `MODELE=ollama/llama3.2` dans `projet_orientation/.env` (copier `.env.example` si absent).
 - Reconstruction de l'index : `py -3 indexer_orientation.py`.
 
+## n8n (optionnel, mode hybride)
+
+Le mode sans n8n reste le fonctionnement principal. Deux workflows importables sont fournis dans `projet_orientation/n8n/` :
+
+- `workflow_orientation_simple.json` : Webhook → `/chat` → IF confirmation (aucune credential requise).
+- `workflow_orientation_agent.json` : AI Agent n8n + Ollama + mémoire + outils MCP (TP8/TP9).
+
+Voir `projet_orientation/n8n/README.md` pour l'import, les credentials et les tests. Les workflows ne remplacent pas le calcul : le score reste produit par `outils_orientation.py`.
+
 ## Sécurité
 
 - `enregistrer_favori(...)` refuse toute écriture sans `confirmation == "oui"` (défense en profondeur).
