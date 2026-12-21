@@ -1,8 +1,24 @@
-# Chatbot d'orientation universitaire (RAG + outils, sans n8n)
+# Chatbot d'orientation universitaire (RAG + base vectorielle + n8n)
 
 Projet pédagogique TP6–TP9 (GenAI) : agent d'orientation universitaire tunisien qui calcule le score par **code**, lit les seuils/capacités dans **SQLite**, et utilise un **RAG** local pour les questions documentaires. Le LLM ne calcule jamais de score et n'invente jamais de seuil.
 
-## Fonctionnement rapide (sans n8n)
+## Architecture complète
+
+```text
+Utilisateur / interface web
+        ↓
+n8n (webhook http://127.0.0.1:5678/webhook/orientation-chat)
+        ↓ HTTP
+server_local.py :8000  →  routeur local (/chat)
+        ├── outils_orientation.py + orientation.db   (score, seuils, capacités 2026)
+        ├── web_outils.py  (/web)                    (recherche Internet en lecture seule)
+        └── orientation_rag.py + Chroma              (base vectorielle 'orientation', 974 chunks)
+                    ↓ Ollama llama3.2 (local)
+```
+
+Le socle fonctionne aussi **sans n8n** : `http://127.0.0.1:8000`. n8n est la couche d'orchestration active pour la démonstration TP8/TP9.
+
+## Fonctionnement rapide (socle sans n8n)
 
 ```powershell
 cd projet_orientation

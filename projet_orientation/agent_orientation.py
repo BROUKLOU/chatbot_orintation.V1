@@ -93,7 +93,7 @@ def veut_web(text):
     mots = [
         "internet", "en ligne", "web", "actualite", "actualiser", "aujourd'hui",
         "aujourd hui", "dernier", "nouvelle", "nouvelles", "resultats 2026",
-        "publie", "site officiel", "lien", "cherche sur", "recherche sur",
+        "publie", "cherche sur", "recherche sur",
         "info recente", "en direct", "mise a jour",
     ]
     return any(w in t for w in mots)
@@ -160,6 +160,16 @@ def route_message(question, historique=None, session_id="anon", contexte=None):
                     "sources": [], "facultes": [], "action": "confirmation_requise", "contexte": ctx}
         return {"reponse": "Je peux enregistrer une faculté en favori, mais c'est une action d'écriture. Je ne l'effectue pas sans votre confirmation explicite. Répondez avec : 'oui CONFIRMER' et l'identifiant de la faculté (ex: 'oui CONFIRMER faculte 1').",
                 "sources": [], "facultes": [], "action": "confirmation_requise", "contexte": ctx}
+
+    # Adresse officielle : reponse deterministe et sourcée (evite une recherche web bruitée)
+    toff = _norm(question)
+    if ("site officiel" in toff or "portail officiel" in toff) and "orientation" in toff:
+        return {"reponse": (
+            "Le portail officiel du tour d'orientation universitaire en Tunisie est "
+            "www.orientation.tn. Le guide MESRS 2026 est aussi disponible sur guide.orientation.tn. "
+            "Source : Guide d'orientation universitaire 2026 (MESRS Tunisie), page 6."
+        ), "sources": [{"type": "guide", "source": "guide2026.pdf", "page": 6}],
+            "facultes": [], "action": "site_officiel", "contexte": ctx}
 
     # Recherche en direct sur Internet (lecture seule, sources citees)
     if veut_web(question):

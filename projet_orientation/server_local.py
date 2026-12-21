@@ -51,7 +51,14 @@ class Handler(BaseHTTPRequestHandler):
             body = INDEX.read_bytes()
             return self._send(200, body, "text/html; charset=utf-8")
         if p.path == "/health":
-            return self._send(200, json_bytes({"status":"ok","mode":"sans_n8n_sans_fastapi","rag_disponible": rag is not None, "rag_erreur": rag_erreur}))
+            chunks = rag.vs._collection.count() if rag is not None else 0
+            return self._send(200, json_bytes({
+                "status": "ok", "mode": "sans_n8n_sans_fastapi",
+                "rag_disponible": rag is not None, "rag_erreur": rag_erreur,
+                "base_vectorielle": {"collection": "orientation", "chunks": chunks},
+                "n8n_webhook": "http://127.0.0.1:5678/webhook/orientation-chat",
+                "recherche_web": True,
+            }))
         if p.path == "/web":
             qs = parse_qs(p.query)
             question = qs.get("q", [""])[0]
