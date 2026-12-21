@@ -1,5 +1,5 @@
 {
-  "name": "Orientation Chatbot - Agent n8n (Ollama + MCP + memoire)",
+  "name": "Orientation Chatbot - Agent n8n (Ollama + MCP + Web + memoire)",
   "nodes": [
     {
       "parameters": {
@@ -60,7 +60,7 @@
         "promptType": "define",
         "text": "={{ $json.question }}",
         "options": {
-          "systemMessage": "Tu es un conseiller d'orientation universitaire. Utilise UNIQUEMENT les outils MCP et le routeur local. Ne calcule jamais de score et n'invente jamais de seuil. Pour toute ecriture de favori, exige une confirmation explicite de l'utilisateur. Cite toujours la source et l'annee."
+          "systemMessage": "Tu es un conseiller d'orientation universitaire. Utilise UNIQUEMENT les outils : routeur local /chat, MCP Orientation et recherche Web /web. Ne calcule jamais de score et n'invente jamais de seuil. Pour toute ecriture de favori, exige une confirmation explicite. Cite toujours la source et l'annee; pour le web, donne les liens without inventer."
         }
       },
       "id": "a4e155e0-fbb8-48c7-8612-ee61d2d1d053",
@@ -196,6 +196,22 @@
         1100,
         120
       ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ 'http://127.0.0.1:8000/web?q=' + encodeURIComponent($json.question) }}",
+        "toolDescription": "Recherche sur Internet en lecture seule (Bing/Wikipedia). Renvoie titres, extraits et liens. Ne pas resumer ni inventer.",
+        "options": {}
+      },
+      "id": "0704f48f-e95b-4d99-b8a3-f2c90a144d34",
+      "name": "Outil Recherche Web",
+      "type": "@n8n/n8n-nodes-langchain.toolHttpRequest",
+      "typeVersion": 1.1,
+      "position": [
+        940,
+        220
+      ]
     }
   ],
   "connections": {
@@ -289,6 +305,17 @@
           {
             "node": "Reponse agent",
             "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Outil Recherche Web": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent Orientation",
+            "type": "ai_tool",
             "index": 0
           }
         ]

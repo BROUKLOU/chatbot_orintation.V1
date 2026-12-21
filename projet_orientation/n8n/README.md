@@ -7,7 +7,7 @@ cd projet_orientation
 py -3 server_local.py     # http://127.0.0.1:8000
 ```
 
-Les fichiers `.json` sont importables dans n8n via **Workflows → Import from File**. Ils ont été validés comme JSON et leur structure de nœuds a été vérifiée, mais ils n'ont pas été exécutés dans n8n (n8n n'est pas installé dans ce workspace).
+Les fichiers `.json` sont importables dans n8n via **Workflows → Import from File**. Ils ont été validés comme JSON et leur structure de nœuds a été vérifiée. n8n est désormais disponible sur `http://127.0.0.1:5678` : importer `workflow_orientation_simple.json` puis l'activer pour servir le chatbot via le webhook n8n.
 
 ## 1. `workflow_orientation_simple.json` — pont fiable
 
@@ -50,8 +50,14 @@ Webhook → Set → AI Agent
               ├─ Memory Buffer Window (ai_memory, clé = session_id)
               ├─ Outil HTTP /chat (ai_tool)
               └─ Outils MCP Orientation (ai_tool)
+               └─ Outil Recherche Web /web (ai_tool)
         → IF confirmation → réponses
 ```
+
+## État dans n8n (21/12/2026)
+
+- Workflow **simple** importé et publié : ID `ba1b10a8-b84f-410f-89a2-a8321f25bba2`. Webhook actif : `POST http://127.0.0.1:5678/webhook/orientation-chat`. Testé en direct : `formule_score` et `web` renvoient 200.
+- Workflow **agent** importé : ID `3b4846e5-e2da-40c1-992e-a3ee243a64bc`. À activer après avoir créé la credential Ollama (Base URL `http://localhost:11434`) et démarré le serveur MCP sur :8001. Il contient aussi l'outil de recherche web `/web`.
 
 ## Règles de sécurité conservées
 
