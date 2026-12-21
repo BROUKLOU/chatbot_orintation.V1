@@ -66,6 +66,8 @@ def chercher_wikipedia(query, max_resultats=3):
 def extraire_requete(texte):
     """Retire les mots de commande pour garder le vrai sujet de la recherche."""
     q = (texte or "").strip()
+    if "site officiel" in q.lower():
+        return "site officiel orientation universitaire Tunisie"
     m = re.search(r".*\b(?:sur|pour)\s+(.+)", q, re.IGNORECASE)
     if m and len(m.group(1).strip()) > 5:
         q = m.group(1).strip()
