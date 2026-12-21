@@ -71,9 +71,15 @@ def extraire_requete(texte):
     m = re.search(r".*\b(?:sur|pour)\s+(.+)", q, re.IGNORECASE)
     if m and len(m.group(1).strip()) > 5:
         q = m.group(1).strip()
-    q = re.sub(r"^(les?\s+)?(derni[eè]res?\s+|nouvelles?\s+)?(informations?|actualit[eé]s?)\s+(sur\s+)?",
-               "", q, flags=re.IGNORECASE)
-    return q.strip(" ?.!") or (texte or "").strip()
+    # Retire les mots de commande qui restent avant le vrai sujet.
+    for _ in range(3):
+        avant = q
+        q = re.sub(r"^(?:cherche|recherche|trouve|donne[- ]moi)?\s*(?:sur\s+)?internet\s+", "", q, flags=re.IGNORECASE)
+        q = re.sub(r"^(?:les?\s+)?(?:derni[eè]res?\s+|nouvelles?\s+)?(?:informations?|actualit[eé]s?)\s+(?:sur\s+)?", "", q, flags=re.IGNORECASE)
+        q = q.strip(" ,;:?.-")
+        if q == avant:
+            break
+    return q or (texte or "").strip()
 
 def chercher_web(query, max_resultats=3):
     """Renvoie une liste de dicts {titre, url, extrait, source}. Jamais vide si Internet répond."""

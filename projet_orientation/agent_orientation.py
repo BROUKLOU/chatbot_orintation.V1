@@ -199,8 +199,13 @@ def route_message(question, historique=None, session_id="anon", contexte=None):
                f"Si tu me donnes tes notes (mg, matieres...), je calcule ton score automatiquement.")
         return {"reponse": msg, "sources": [{"type":"formule","annee":f['annee_formule'],"source":f['source']}], "facultes": [], "action": "formule_score", "contexte": ctx}
 
-    # L'utilisateur donne deja un score (pas des notes) -> recommander, pas recalculer
-    if score is not None and notes is None and not veut_formule_score(question):
+    # L'utilisateur donne deja un score (pas des notes) -> recommander uniquement si la question
+    # porte bien sur des facultés / une section / une ville. Sinon on laisse le RAG répondre.
+    tq = _norm(question)
+    veut_reco_score = (veut_recommandation(question) or "facult" in tq
+                       or re.search(r"\bou\b", tq) is not None or "section" in tq
+                       or extraire_ville(question) is not None)
+    if score is not None and notes is None and not veut_formule_score(question) and (not section or veut_reco_score):
         if not section:
             ctx["score"] = score
             return {"reponse": f"J'ai bien noté votre score ({score}). Pour vous recommander des facultés, j'ai besoin de votre section de bac (math, sciences, informatique, technique, économie, lettres, sport). Précisez aussi la ville souhaitée si vous en avez une (ex: Tunis, Sfax...). Je ne calcule pas de score à partir d'un score déjà donné.",
@@ -302,7 +307,7 @@ def route_message(question, historique=None, session_id="anon", contexte=None):
         return {"reponse": msg, "sources": [{"type":"calcul","annee":res['annee_formule']}], "facultes": facs, "action": "score", "contexte": ctx}
 
     # Recommandation directe si score + section fournis
-    if score is not None and section and (veut_recommandation(question) or "facult" in _norm(question) or "ou" in _norm(question)):
+    if score is not None and section and (veut_recommandation(question) or "facult" in _norm(question) or re.search(r"\bou\b", _norm(question))):
         facs = recommander_facultes(score, section, ville)
         if facs:
             msg = f"Pour un score de {score} en section {section}" + (f" à {ville}" if ville else "") + f", {len(facs)} formation(s) selon l'indicateur 2025 (campagne 2026) :\n"
