@@ -5,6 +5,7 @@ Lancer: py -3 server_local.py
 Puis ouvrir: http://127.0.0.1:8000
 """
 import json
+import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlparse, parse_qs
@@ -27,6 +28,17 @@ except Exception as e:
 
 # Memoire de session simple (en memoire, sans n8n)
 SESSIONS = {}
+
+N8N_WEBHOOK = "http://127.0.0.1:5678/webhook/orientation-chat"
+REFUS_RAG = [
+    "je ne connais pas", "je ne sais pas", "pas disponible dans les extraits",
+    "n'est pas dans les extraits", "pas trouvé d'information", "n'ai pas trouvé",
+    "pas incluse dans le guide", "aucune information", "impossible de repondre",
+]
+
+def est_refus_rag(texte):
+    t = (texte or "").lower().replace("’", "'")
+    return any(m in t for m in REFUS_RAG)
 
 def json_bytes(obj):
     return json.dumps(obj, ensure_ascii=False).encode("utf-8")
@@ -88,6 +100,20 @@ class Handler(BaseHTTPRequestHandler):
         except Exception:
             return self._send(400, json_bytes({"erreur":"JSON invalide"}))
 
+        # Passe-relais : l'interface web parle a n8n sans probleme de CORS.
+        if p.path == "/n8n-chat":
+            try:
+                req = urllib.request.Request(
+                    N8N_WEBHOOK, data=raw,
+                    headers={"Content-Type": "application/json"},
+                )
+                with urllib.request.urlopen(req, timeout=180) as rep:
+                    return self._send(200, rep.read())
+            except Exception as e:
+                return self._send(200, json_bytes({
+                    "reponse": f"n8n indisponible ({e}). Reponse directe ci-dessous.",
+                    "sources": [], "facultes": [], "action": "n8n_fallback",
+                }))
         if p.path == "/web":
             question = str(data.get("question", ""))
             resultats = chercher_web(question, 3)
@@ -117,6 +143,14 @@ class Handler(BaseHTTPRequestHandler):
                     filtre = {"ville": data.get("ville")} if data.get("ville") else None
                     res = rag.poser_une_question(question, historique=historique, filtre=filtre)
                     res["action"] = "rag"
+                    if est_refus_rag(res.get("reponse", "")):
+                        resultats = chercher_web(question, 3)
+                        res["reponse"] += "\n\n" + formater(resultats, question)
+                        res["sources"] = list(res.get("sources", [])) + [
+                            {"type": "web", "titre": r["titre"], "url": r["url"], "source": r.get("source", "web")}
+                            for r in resultats
+                        ]
+                        res["action"] = "rag_web"
                     res["facultes"] = []
                     res["contexte"] = SESSIONS.get(session_id, contexte)
                     return self._send(200, json_bytes(res))

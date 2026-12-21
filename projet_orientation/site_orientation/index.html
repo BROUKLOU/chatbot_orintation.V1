@@ -43,7 +43,7 @@
 <body>
 <header>
   <h1>Assistant d'orientation — Tunisie</h1>
-  <p>Score 2026 · facultés · carte · réponses sourcées</p>
+  <p>Score 2026 · facultés · carte · réponses sourcées · liaison : <span id="liaison">n8n</span></p>
 </header>
 
 <main class="wrap">
@@ -122,11 +122,19 @@ async function send() {
   historique.push({role:'user', content:text});
   sendBtn.disabled = true;
   try {
-    const r = await fetch('/chat', {
-      method:'POST', headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({question:text, historique:historique.slice(0,-1), session_id:sessionId, contexte:contexte})
-    });
-    const data = await r.json();
+    const payload = JSON.stringify({question:text, historique:historique.slice(0,-1), session_id:sessionId, contexte:contexte});
+    let data = null;
+    try {
+      const r = await fetch('/n8n-chat', {method:'POST', headers:{'Content-Type':'application/json'}, body:payload});
+      data = await r.json();
+      if (data.action === 'n8n_fallback' || data.message) data = null;
+      document.getElementById('liaison').textContent = data ? 'n8n' : 'direct (n8n absent)';
+    } catch (e) { data = null; document.getElementById('liaison').textContent = 'direct (n8n absent)'; }
+    if (!data) {
+      const r = await fetch('/chat', {method:'POST', headers:{'Content-Type':'application/json'}, body:payload});
+      data = await r.json();
+      document.getElementById('liaison').textContent = 'direct';
+    }
     if (data.contexte) contexte = data.contexte;
     const rep = data.reponse || data.output || JSON.stringify(data);
     addMsg('bot', rep, data.sources || []);
